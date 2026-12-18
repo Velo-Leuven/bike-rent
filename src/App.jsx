@@ -66,7 +66,14 @@ const navigate = useNavigate();
         <p className="intro">
           Choose which bike you would like to rent:
         </p>
-
+<a
+  href="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="register-button"
+>
+  Inschrijven / Register
+</a>
         {/* Filter */}
         <div className="rent-filter">
           <label htmlFor="bike-filter">Filter bikes:</label>
@@ -130,6 +137,7 @@ const navigate = useNavigate();
   to={`/rent/${id}${filter === "all" ? "" : `?filter=${encodeURIComponent(filter)}`}`}
   className="rent-card"
 >
+  
                 <h2>{item.title}</h2>
 
                 <div className="card-imag">
