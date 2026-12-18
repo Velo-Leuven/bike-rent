@@ -1,4 +1,4 @@
-import { Routes, Route, Link, useParams } from "react-router-dom"
+import { Routes, Route, Link, useParams ,useLocation,useNavigate} from "react-router-dom"
 import React from "react";
 import SecondhandDetails from "./pages/SecondhandDetails";
 import LevDetails from "./pages/LevDetails";
@@ -6,6 +6,9 @@ import UcllDetails from "./pages/UcllDetails";
 import Velo7Details from "./pages/Velo7Details";
 import EbikeDetails from "./pages/EbikeDetails";
 import VelokadeeDetails from "./pages/VelokadeeDetails";
+import { useState } from "react";
+import { useEffect } from "react";
+
 
 
 const rentData = {
@@ -39,56 +42,127 @@ imag: "/images/kadee.jpg",
 
 },
 };
-function Home(){
- return (
-  <main className="home">
-   <div className="container">
+function Home() {
+  const location = useLocation();
+const navigate = useNavigate();
+  const [filter, setFilter] = useState(() => {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("filter") || "all";
+});
 
-    <div className="logotitle">
-      <img src="logo.jpg" alt="Bike Rent" />
+  return (
+    <main className="home">
+      <div className="container">
 
+        <div className="logotitle">
+          <img
+            src={`${import.meta.env.BASE_URL}images/logo.jpg`}
+            alt="logo"
+          />
+        </div>
 
-    </div>
+        <h1>Bike Rent</h1>
 
-    <h1>Bike Rent</h1>
+        <p className="intro">
+          Choose which bike you would like to rent:
+        </p>
 
-    <p className="intro"> Choose which bike you would like to rent:</p>
+        {/* Filter */}
+        <div className="rent-filter">
+          <label htmlFor="bike-filter">Filter bikes:</label>
 
-    <div className="rent-grid">
-    {Object.entries(rentData).map(([id,item])=>(
+         <select
+  id="bike-filter"
+  value={filter}
+  onChange={(e) => {
+    const newFilter = e.target.value;
 
-    <Link
-     key={id}
-     to={`/rent/${id}`}
-     className="rent-card"
-    >
-      <h2>{item.title}</h2>
-      <div className="card-imag">
-       <img src={item.imag} alt={item.title}/>
+    setFilter(newFilter);
+
+    navigate(
+      {
+        pathname: "/",
+        search:
+          newFilter === "all"
+            ? ""
+            : `?filter=${encodeURIComponent(newFilter)}`,
+      },
+      { replace: true }
+    );
+  }}
+>
+            <option value="all">All bikes</option>
+            <option value="student(kuleuven)">Student-KULEUVEN</option>
+            <option value="student(ucll)">Student-UCLL</option>
+            <option value="student(other)">Student-Anderen / Other</option>
+             <option value="Nonstudent">Niet / Non-Student</option>
+             <option value="kind / child">Kind / Child</option>
+          </select>
+        </div>
+
+        {/* Bike cards */}
+        <div className="rent-grid">
+          {Object.entries(rentData)
+            .filter(([id, item]) => {
+              if (filter === "all") return true;
+
+              if (filter === "student(kuleuven)") {
+                 return ["velo7", "lev", "tweedehand", "ebike"].includes(id);
+              }
+
+              if (filter === "student(ucll)") {
+                return [ "tweedehand", "ebike","ucll"].includes(id);
+              }
+              if (filter === "student(other)") {
+                return [ "tweedehand", "ebike"].includes(id);
+              }
+              if (filter === "Nonstudent") {
+                return [ "tweedehand", "ebike"].includes(id);
+              }
+              if (filter === "kind / child") {
+                return [ "velokadee"].includes(id);
+              }
+
+              return true;
+            })
+            .map(([id, item]) => (
+              <Link
+  to={`/rent/${id}${filter === "all" ? "" : `?filter=${encodeURIComponent(filter)}`}`}
+  className="rent-card"
+>
+                <h2>{item.title}</h2>
+
+                <div className="card-imag">
+                  <img
+                    src={`${import.meta.env.BASE_URL}${item.imag}`}
+                    alt={item.title}
+                  />
+                </div>
+
+                <button className="card-button" type="button">
+                  Open →
+                </button>
+              </Link>
+            ))}
+        </div>
+
       </div>
-      
-
-     <button className="card-button">
-  Open →
-</button>
-    
-    
-    </Link>
- ) ) }
- </div>
-
- </div>
-
-</main>
-
-);
+    </main>
+  );
 }
 
 
 function RentPage(){
 const {topic}= useParams();
+const id= topic;
+ const location = useLocation();
 const item= rentData[topic];
-
+ const params = new URLSearchParams(location.search);
+  const filter = params.get("filter") || "all";
+const backUrl =
+  filter === "all"
+    ? "/"
+    : `/?filter=${encodeURIComponent(filter)}`;
 if (!item) {
 
   return(
@@ -109,17 +183,20 @@ return(
 <main className="page">
 <div className="container">
 
-<Link to="/" className="back-link">
-← Back
+<Link to={backUrl} className="back-link">
+  ← Back
 </Link>
 <div className="rent-content">
 <div className="page-imag">
-<img src={item.imag} alt={item.title}/>
+<img src={`${import.meta.env.BASE_URL}${item.imag}`} alt={item.title} />
 </div>
 <h1>{item.title}</h1>
 
 
-<Link to="/LevDetails" className="details-button">
+<Link
+  to={`/LevDetails${filter === "all" ? "" : `?filter=${encodeURIComponent(filter)}`}`}
+  className="details-button"
+>
 Bike Details ⤴ 
 </Link>
 
@@ -244,14 +321,19 @@ Bike Details ⤴
   
              
 <div className="button-container">
-<Link to="/" className="back-button">
+<Link to={backUrl} className="back-button">
 ← Back to Bike Rent
 </Link>
 
 
-<Link to="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F" className="register-button">
-Inschrijven / Register
-</Link>
+<a
+  href="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="register-button"
+>
+  Inschrijven / Register
+</a>
 </div>
 </div>
 
@@ -277,17 +359,20 @@ return(
 <main className="page">
 <div className="container">
 
-<Link to="/" className="back-link">
-← Back
+<Link to={backUrl} className="back-link">
+  ← Back
 </Link>
 <div className="rent-content">
 <div className="page-imag">
-<img src={item.imag} alt={item.title}/>
+<img src={`${import.meta.env.BASE_URL}${item.imag}`} alt={item.title} />
 </div>
 <h1>{item.title}</h1>
 
 
-<Link to="/SecondhandDetails" className="details-button">
+<Link
+  to={`/SecondhandDetails${filter === "all" ? "" : `?filter=${encodeURIComponent(filter)}`}`}
+  className="details-button"
+>
 Bike Details ⤴ 
 </Link>
 
@@ -428,14 +513,19 @@ Bike Details ⤴
   
              
 <div className="button-container">
-<Link to="/" className="back-button">
+<Link to={backUrl} className="back-button">
 ← Back to Bike Rent
 </Link>
 
 
-<Link to="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F" className="register-button">
-Inschrijven / Register
-</Link>
+<a
+  href="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="register-button"
+>
+  Inschrijven / Register
+</a>
 </div>
 </div>
 
@@ -461,17 +551,20 @@ return(
 <main className="page">
 <div className="container">
 
-<Link to="/" className="back-link">
-← Back
+<Link to={backUrl} className="back-link">
+  ← Back
 </Link>
 <div className="rent-content">
 <div className="page-imag">
-<img src={item.imag} alt={item.title}/>
+<img src={`${import.meta.env.BASE_URL}${item.imag}`} alt={item.title} />
 </div>
 <h1>{item.title}</h1>
 
 
-<Link to="/UcllDetails" className="details-button">
+<Link
+  to={`/UcllDetails${filter === "all" ? "" : `?filter=${encodeURIComponent(filter)}`}`}
+  className="details-button"
+>
 Bike Details ⤴ 
 </Link>
 
@@ -566,14 +659,19 @@ Bike Details ⤴
   
              
 <div className="button-container">
-<Link to="/" className="back-button">
+<Link to={backUrl} className="back-button">
 ← Back to Bike Rent
 </Link>
 
 
-<Link to="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F" className="register-button">
-Inschrijven / Register
-</Link>
+<a
+  href="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="register-button"
+>
+  Inschrijven / Register
+</a>
 </div>
 </div>
 
@@ -599,17 +697,17 @@ return(
 <main className="page">
 <div className="container">
 
-<Link to="/" className="back-link">
-← Back
+<Link to={backUrl} className="back-link">
+  ← Back
 </Link>
 <div className="rent-content">
 <div className="page-imag">
-<img src={item.imag} alt={item.title}/>
+<img src={`${import.meta.env.BASE_URL}${item.imag}`} alt={item.title} />
 </div>
 <h1>{item.title}</h1>
 
 
-<Link to="/Velo7Details" className="details-button">
+<Link to={`/Velo7Details${location.search}`} className="details-button">
 Bike Details ⤴ 
 </Link>
 
@@ -734,14 +832,19 @@ Bike Details ⤴
   
              
 <div className="button-container">
-<Link to="/" className="back-button">
+<Link to={backUrl} className="back-button">
 ← Back to Bike Rent
 </Link>
 
 
-<Link to="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F" className="register-button">
-Inschrijven / Register
-</Link>
+<a
+  href="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="register-button"
+>
+  Inschrijven / Register
+</a>
 </div>
 </div>
 
@@ -766,20 +869,20 @@ return(
 <main className="page">
 <div className="container">
 
-<Link to="/" className="back-link">
-← Back
+<Link to={backUrl} className="back-link">
+  ← Back
 </Link>
 <div className="rent-content">
 <div className="page-imag">
-<img src={item.imag} alt={item.title}/>
+<img src={`${import.meta.env.BASE_URL}${item.imag}`} alt={item.title} />
 </div>
 <h1>{item.title}</h1>
 
 
-<Link to="/EbikeDetails" className="details-button">
+<Link to={`/EbikeDetails${location.search}`} className="details-button">
 Bike Details ⤴ 
 </Link>
-
+  
 
   <table className="rental-table">
   <thead>
@@ -857,14 +960,19 @@ Bike Details ⤴
   
              
 <div className="button-container">
-<Link to="/" className="back-button">
+<Link to={backUrl} className="back-button">
 ← Back to Bike Rent
 </Link>
 
 
-<Link to="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F" className="register-button">
-Inschrijven / Register
-</Link>
+<a
+  href="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="register-button"
+>
+  Inschrijven / Register
+</a>
 </div>
 </div>
 
@@ -889,17 +997,17 @@ return(
 <main className="page">
 <div className="container">
 
-<Link to="/" className="back-link">
+<Link to={backUrl} className="back-link">
 ← Back
 </Link>
 <div className="rent-content">
 <div className="page-imag">
-<img src={item.imag} alt={item.title}/>
+<img src={`${import.meta.env.BASE_URL}${item.imag}`} alt={item.title} />
 </div>
 <h1>{item.title}</h1>
 
 
-<Link to="/VelokadeeDetails" className="details-button">
+<Link to={`/VelokadeeDetails${location.search}`} className="details-button">
 Bike Details ⤴ 
 </Link>
 
@@ -948,6 +1056,7 @@ Bike Details ⤴
               Tot 12-13 jaar / Until 12-13 years old  <br /> <br />
               
                 Fietswissel / Bike swap ( gratis /  free) 
+                
               </p>
 
             </div>
@@ -956,14 +1065,19 @@ Bike Details ⤴
   
              
 <div className="button-container">
-<Link to="/" className="back-button">
+<Link to={backUrl} className="back-button">
 ← Back to Bike Rent
 </Link>
 
 
-<Link to="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F" className="register-button">
-Inschrijven / Register
-</Link>
+<a
+  href="https://klantenportaal.velo.be/web/login?redirect=%2Fmy%2Fhome%3F"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="register-button"
+>
+  Inschrijven / Register
+</a>
 </div>
 </div>
 
@@ -995,9 +1109,58 @@ Inschrijven / Register
 
 
 
+
+function IdleTimeout() {
+  useEffect(() => {
+    let timeoutId;
+
+    const goHome = () => {
+      // Return to the home page and reset the app
+      window.location.replace(import.meta.env.BASE_URL);
+    };
+
+    const resetTimer = () => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(goHome, 1 * 60 * 1000);
+    };
+
+    const events = [
+      "mousemove",
+      "mousedown",
+      "keydown",
+      "touchstart",
+      "scroll",
+      "click",
+      "wheel",
+    ];
+
+    events.forEach((event) => {
+      window.addEventListener(event, resetTimer, { passive: true });
+    });
+
+    resetTimer();
+
+    return () => {
+      clearTimeout(timeoutId);
+
+      events.forEach((event) => {
+        window.removeEventListener(event, resetTimer);
+      });
+    };
+  }, []);
+
+  return null;
+}
+
+
+
+
+
 function App(){
 
 return (
+  <>
+<IdleTimeout />
 
 <Routes>
 <Route path="/" element={<Home />}/>
@@ -1010,7 +1173,7 @@ return (
 <Route path="/VelokadeeDetails" element={<VelokadeeDetails />}/>
 
 </Routes>
-
+</>
   );
 
 

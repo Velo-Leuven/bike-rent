@@ -203,8 +203,12 @@ background: #f5f7f8;
 .back-link{
 display: inline-block;
 margin-bottom: 25px;
-color: #2563eb;
+color: #f8f9fb;
 font-weight: 600;
+background-color: #0d0e11;
+width: fit-content;
+padding: 10px 15px;
+border-radius: 10px;
 
 }
 
@@ -640,5 +644,40 @@ font-weight: 600;
 
   .td-table .table-title {
     font-size: 15px;
+  }
+}
+
+
+
+
+.rent-filter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto 30px;
+}
+
+.rent-filter label {
+  font-weight: 600;
+}
+
+.rent-filter select {
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+  font-size: 15px;
+}
+
+@media (max-width: 480px) {
+  .rent-filter {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rent-filter select {
+    width: 100%;
+    max-width: 300px;
   }
 }
