@@ -410,7 +410,32 @@ border-radius: 10px;
 .td-table tbody tr:hover {
   background: #f8fafc;
 }
+.home-register-button-container {
+  display: flex;
+  justify-content: right;
+  width: 100%;
+  margin-bottom: 30px;
+}
 
+.home-register-button {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  box-sizing: border-box;
+  text-align: center;
+  padding: 11px 15px;
+  font-size: 16px;
+  text-decoration: none;
+  border-radius: 8px;
+  background-color: #eb6425;
+  color: white;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.home-register-button:hover {
+  background-color: #1d4ed8;
+}
 
 
 /* =========================
@@ -527,6 +552,8 @@ border-radius: 10px;
     padding: 11px 15px;
     font-size: 15px;
   }
+  
+ 
 
   /* =========================
      RENTAL TABLE
